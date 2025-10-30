@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام استرجاع بيانات الطالب</title>
+<style>
+body {
+    font-family: "Cairo", sans-serif;
+    background: #f0f4f7;
+    text-align: center;
+    padding: 40px;
+}
+.container {
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 0 10px #ccc;
+    width: 400px;
+    margin: auto;
+}
+input {
+    width: 90%;
+    padding: 10px;
+    margin-top: 10px;
+    border: 1px solid #aaa;
+    border-radius: 8px;
+    font-size: 16px;
+}
+button {
+    margin-top: 15px;
+    padding: 10px 20px;
+    background: #0078d7;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+}
+button:hover {
+    background: #005fa3;
+}
+.result {
+    margin-top: 20px;
+    background: #eaf4ff;
+    padding: 15px;
+    border-radius: 10px;
+    display: none;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🔍 استرجاع بيانات الطالب</h2>
+    <input type="text" id="studentID" placeholder="أدخل رقم الطالب">
+    <button onclick="searchStudent()">عرض المعلومات</button>
+    <div id="result" class="result"></div>
+</div>
+
+<script>
+let students = [];
+
+// تحميل بيانات الملف CSV
+fetch('etudiants.csv')
+.then(response => response.text())
+.then(data => {
+    const rows = data.trim().split('\n').slice(1); // حذف العناوين
+    students = rows.map(row => {
+        const [id, nom, prenom, specialite, mp, ut] = row.split(/\t|,/);
+        return { 
+            id: id?.trim(),
+            nom: nom?.trim(),
+            prenom: prenom?.trim(),
+            specialite: specialite?.trim(),
+            password: mp?.trim(),
+            username: ut?.trim()
+        };
+    });
+    console.log("✅ تم تحميل الطلبة:", students);
+})
+.catch(error => console.error('❌ خطأ في تحميل الملف:', error));
+
+function searchStudent() {
+    const id = document.getElementById('studentID').value.trim();
+    const resultDiv = document.getElementById('result');
+
+    if (!id) {
+        resultDiv.style.display = 'block';
+        resultDiv.innerHTML = `<p style="color:red;">⚠️ الرجاء إدخال رقم الطالب</p>`;
+        return;
+    }
+
+    const student = students.find(s => s.id === id);
+    if (student) {
+        resultDiv.style.display = 'block';
+        resultDiv.innerHTML = `
+            <p><strong>👤 الاسم:</strong> ${student.nom} ${student.prenom}</p>
+            <p><strong>🎓 التخصص:</strong> ${student.specialite}</p>
+            <p><strong>📘 المستخدم:</strong> ${student.username}</p>
+            <p><strong>🔑 الرقم السري:</strong> ${student.password}</p>
+        `;
+    } else {
+        resultDiv.style.display = 'block';
+        resultDiv.innerHTML = `<p style="color:red;">⚠️ لم يتم العثور على هذا الرقم</p>`;
+    }
+}
+</script>
+</body>
+</html>
+
+
